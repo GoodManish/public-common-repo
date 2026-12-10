@@ -1,0 +1,157 @@
+spring:
+  application:
+    name: marketdata-sync-tool
+  security:
+    oauth2:
+      client:
+        provider:
+          marketdata:
+            token-uri: ${SGCONNECT_TOKEN_URI}
+        registration:
+          marketdata:
+            provider: marketdata
+            client-id: ${OAUTH2_CLIENT_ID}
+            client-secret: ${OAUTH2_CLIENT_SECRET}
+            client-name: MarketDataSyncTool
+            client-authentication-method: client_secret_basic
+            authorization-grant-type: client_credentials
+            scope:
+              - api.shareable-market-data.v1.forex-rate-fixing
+              - api.shareable-market-data.v1.interestrate.fixing
+
+server:
+  port: 8088
+
+marketdata:
+  base-url: ${MARKETDATA_API_BASE_URL}
+  fixing-path: ${MARKETDATA_API_FIXING_PATH:/interestrates/fixings}
+  funding-path: ${MARKETDATA_API_FUNDING_PATH:${MARKETDATA_API_FIXING_PATH:/interestrates/fixings}}
+  timeout-seconds: ${MARKETDATA_API_TIMEOUT:30}
+  # Initially both flows use the same response shape; keep mappings separately configurable.
+  fixing-response-array-pointer: ${MARKETDATA_FIXING_RESPONSE_ARRAY_POINTER:}
+  fixing-rate-value-pointer: ${MARKETDATA_FIXING_RATE_VALUE_POINTER:/rate}
+  fixing-rate-date-pointer: ${MARKETDATA_FIXING_RATE_DATE_POINTER:/date}
+  fixing-rate-date-format: ${MARKETDATA_FIXING_RATE_DATE_FORMAT:yyyy-MM-dd}
+  funding-response-array-pointer: ${MARKETDATA_FUNDING_RESPONSE_ARRAY_POINTER:}
+  funding-rate-value-pointer: ${MARKETDATA_FUNDING_RATE_VALUE_POINTER:/rate}
+  funding-rate-date-pointer: ${MARKETDATA_FUNDING_RATE_DATE_POINTER:/date}
+  funding-rate-date-format: ${MARKETDATA_FUNDING_RATE_DATE_FORMAT:yyyy-MM-dd}
+  job:
+    cron: ${MARKETDATA_JOB_CRON:-}
+    zone: ${MARKETDATA_JOB_ZONE:UTC}
+  entities:
+    SGP:
+      company-id: SG0033000
+      fixing-rates:
+        ESTER:
+          currency: EUR
+          index: EST
+          refset: Daily EUROPE
+          transact-rate-index: ${SGP_ESTER_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 31
+        SOFR:
+          currency: USD
+          index: SOF
+          refset: Daily EUROPE
+          transact-rate-index: ${SGP_SOFR_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 32
+        SORA:
+          currency: SGD
+          index: SOR
+          refset: Daily EUROPE
+          transact-rate-index: ${SGP_SORA_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 36
+        SONIA:
+          currency: GBP
+          index: SON
+          refset: Daily EUROPE
+          transact-rate-index: ${SGP_SONIA_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 37
+      funding-rates:
+        OVERNIGHT_LOAN:
+          curve-id: 33
+          currency: SGD
+          refset: Daily EUROPE
+          mnemonic: SITS SGD
+          transact-rate-index: ${SGP_OVERNIGHT_LOAN_TRANSACT_INDEX}
+          request-parameters:
+            mnemonic: SITS SGD
+        OVERNIGHT_DEPOSIT:
+          curve-id: 34
+          currency: SGD
+          refset: Daily EUROPE
+          mnemonic: SITS SGD
+          transact-rate-index: ${SGP_OVERNIGHT_DEPOSIT_TRANSACT_INDEX}
+          request-parameters:
+            mnemonic: SITS SGD
+
+    HKG:
+      company-id: HK0022000
+      fixing-rates:
+        HIBOR:
+          currency: HKD
+          index: HIB
+          refset: Daily EUROPE
+          transact-rate-index: ${HKG_HIBOR_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 55
+            1M: 56
+            1Y: 57
+            2M: 58
+            3M: 59
+            6M: 60
+        ESTER:
+          currency: EUR
+          index: EST
+          refset: Daily EUROPE
+          transact-rate-index: ${HKG_ESTER_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 51
+        SOFR:
+          currency: USD
+          index: SOF
+          refset: Daily EUROPE
+          transact-rate-index: ${HKG_SOFR_TRANSACT_INDEX}
+          tenor-mappings:
+            ON: 52
+      funding-rates:
+        CALL_RATE:
+          curve-id: 61
+          currency: USD
+          refset: Daily EUROPE
+          mnemonic: HKTUSD
+          transact-rate-index: ${HKG_CALL_RATE_TRANSACT_INDEX}
+          request-parameters:
+            mnemonic: HKTUSD
+        OVERNIGHT_INDEX:
+          curve-id: 62
+          currency: HKD
+          refset: Daily EUROPE
+          mnemonic: HKTHKD
+          transact-rate-index: ${HKG_OVERNIGHT_INDEX_TRANSACT_INDEX}
+          request-parameters:
+            mnemonic: HKTHKD
+        OVERNIGHT_LOAN:
+          curve-id: 63
+          currency: HKD
+          refset: Daily EUROPE
+          mnemonic: HKTHKD
+          transact-rate-index: ${HKG_OVERNIGHT_LOAN_TRANSACT_INDEX}
+          request-parameters:
+            mnemonic: HKTHKD
+
+transact:
+  api:
+    base-url: ${TRANSACT_API_CORE_URL}
+    update-basic-interest-path: ${TRANSACT_API_PATH_UPDATE_BASIC_INTEREST:/api/v2.3.0/reference/basic-interests/{id}}
+    username: ${TRANSACT_API_USERNAME}
+    password: ${TRANSACT_API_PASSWORD}
+    timeout-seconds: ${TRANSACT_API_TIMEOUT:30}
+
+logging:
+  level:
+    com.socgen.gtba.marketdatasynctool: ${MARKETDATA_LOGGING_LEVEL:INFO}
